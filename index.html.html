@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Analyzer</title>
+    <style>
+        body { font-family: sans-serif; background: #121212; color: white; text-align: center; padding: 20px; }
+        .card { background: #1e1e1e; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); max-width: 400px; margin: auto; }
+        h1 { color: #00ff88; font-size: 1.5rem; }
+        .signal-buy { color: #00ff88; font-weight: bold; font-size: 1.2rem; }
+        .signal-sell { color: #ff4444; font-weight: bold; font-size: 1.2rem; }
+        .data-row { display: flex; justify-content: space-between; margin: 15px 0; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        button { background: #00ff88; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer; width: 100%; }
+        input { padding: 10px; border-radius: 5px; border: none; margin-bottom: 10px; width: 80%; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Analyzer Pro</h1>
+        <input type="text" id="symbol" value="BTCUSDT" placeholder="e.g. BTCUSDT">
+        <button onclick="analyze()">Run Analysis</button>
+
+        <div id="result" style="margin-top: 20px; display: none;">
+            <div id="signalType"></div>
+            <div class="data-row"><span>Entry:</span> <strong id="entry">--</strong></div>
+            <div class="data-row"><span>Stop Loss:</span> <strong id="sl" style="color: #ff4444;">--</strong></div>
+            <div class="data-row"><span>Take Profit:</span> <strong id="tp" style="color: #00ff88;">--</strong></div>
+            <p style="font-size: 0.8rem; color: #888;">Levels based on 2.0x ATR Volatility</p>
+        </div>
+    </div>
+
+    <script>
+        async function analyze() {
+            const symbol = document.getElementById('symbol').value.toUpperCase();
+            const resultDiv = document.getElementById('result');
+            
+            try {
+                // Fetching last 50 candles (1-hour timeframe)
+                const resp = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=1h&limit=50`);
+                const data = await resp.json();
+                
+                // Parse Data
+                const closes = data.map(d => parseFloat(d[4]));
+                const highs = data.map(d => parseFloat(d[2]));
+                const lows = data.map(d => parseFloat(d[3]));
+                const currentPrice = closes[closes.length - 1];
+
+                // 1. Calculate Simple Moving Average (20)
+                const sma20 = closes.slice(-20).reduce((a, b) => a + b) / 20;
+
+                // 2. Simple ATR (Simplified for this example)
+                const trs = highs.map((h, i) => h - lows[i]);
+                const atr = trs.slice(-14).reduce((a, b) => a + b) / 14;
+
+                resultDiv.style.display = "block";
+                const signalEl = document.getElementById('signalType');
+
+                // 3. Logic: If price is above SMA20 -> BUY, else SELL
+                if (currentPrice > sma20) {
+                    signalEl.className = "signal-buy";
+                    signalEl.innerText = "STRATEGY: BUY";
+                    document.getElementById('entry').innerText = currentPrice.toFixed(2);
+                    document.getElementById('sl').innerText = (currentPrice - (atr * 2)).toFixed(2);
+                    document.getElementById('tp').innerText = (currentPrice + (atr * 4)).toFixed(2);
+                } else {
+                    signalEl.className = "signal-sell";
+                    signalEl.innerText = "STRATEGY: SELL";
+                    document.getElementById('entry').innerText = currentPrice.toFixed(2);
+                    document.getElementById('sl').innerText = (currentPrice + (atr * 2)).toFixed(2);
+                    document.getElementById('tp').innerText = (currentPrice - (atr * 4)).toFixed(2);
+                }
+            } catch (e) {
+                alert("Error: Check symbol name (e.g., BTCUSDT)");
+            }
+        }
+    </script>
+</body>
+</html>
