@@ -3,162 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal AI Trade Scout</title>
-    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
+    <title>AI Universal Scout (Finnhub)</title>
     <style>
-        :root { --neon: #00ff88; --danger: #ff4444; --bg: #0d0d0d; --card: #161616; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: white; margin: 0; padding: 20px; display: flex; justify-content: center; }
-        .app-container { width: 100%; max-width: 480px; background: var(--card); padding: 30px; border-radius: 28px; border: 1px solid #222; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
-        h1 { font-size: 1.6rem; color: var(--neon); margin: 0 0 5px 0; letter-spacing: -0.5px; }
-        .tagline { font-size: 0.8rem; color: #666; margin-bottom: 25px; }
-        
-        .input-box { margin-bottom: 18px; text-align: left; }
-        label { font-size: 0.75rem; font-weight: 600; color: #888; display: block; margin-bottom: 6px; text-transform: uppercase; }
-        input { width: 100%; padding: 14px; background: #000; border: 1px solid #333; border-radius: 12px; color: white; font-size: 1rem; box-sizing: border-box; transition: 0.2s; }
-        input:focus { border-color: var(--neon); outline: none; box-shadow: 0 0 10px rgba(0,255,136,0.1); }
-        
-        button { width: 100%; padding: 16px; background: var(--neon); color: black; border: none; border-radius: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; font-size: 1rem; transition: 0.3s; }
+        :root { --neon: #00ff88; --danger: #ff4444; --bg: #0d0d0d; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: white; display: flex; justify-content: center; padding: 20px; }
+        .app-container { width: 100%; max-width: 480px; background: #161616; padding: 30px; border-radius: 28px; border: 1px solid #333; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        h1 { color: var(--neon); margin: 0; font-size: 1.6rem; }
+        .tagline { color: #666; font-size: 0.8rem; margin-bottom: 25px; }
+        input { width: 100%; padding: 14px; background: #000; border: 1px solid #333; border-radius: 12px; color: white; margin-bottom: 15px; box-sizing: border-box; }
+        button { width: 100%; padding: 16px; background: var(--neon); color: black; border: none; border-radius: 14px; font-weight: 800; cursor: pointer; transition: 0.3s; }
         button:hover { background: #00e67a; transform: translateY(-2px); }
-        button:active { transform: scale(0.98); }
-
-        .result-panel { margin-top: 30px; display: none; animation: fadeIn 0.4s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .signal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .status-pill { padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
-        .pill-buy { background: rgba(0,255,136,0.15); color: var(--neon); border: 1px solid var(--neon); }
-        .pill-sell { background: rgba(255,68,68,0.15); color: var(--danger); border: 1px solid var(--danger); }
-
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-        .grid-box { background: #1f1f1f; padding: 16px; border-radius: 16px; border: 1px solid #2a2a2a; }
-        .label { font-size: 0.65rem; color: #777; display: block; margin-bottom: 4px; text-transform: uppercase; }
-        .value { font-size: 1.1rem; font-weight: bold; font-family: 'Courier New', Courier, monospace; }
-
-        .risk-card { background: linear-gradient(135deg, #1a1a1a 0%, #111 100%); padding: 18px; border-radius: 18px; border-left: 5px solid var(--neon); text-align: left; }
-        .risk-card strong { color: var(--neon); font-size: 0.85rem; display: block; margin-bottom: 5px; }
-        .risk-card p { margin: 0; font-size: 0.85rem; color: #ccc; line-height: 1.5; }
-
-        #error-log { color: var(--danger); font-size: 0.8rem; margin-top: 15px; display: none; background: rgba(255,68,68,0.05); padding: 10px; border-radius: 8px; }
+        .result-panel { margin-top: 30px; display: none; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .box { background: #1f1f1f; padding: 15px; border-radius: 15px; border: 1px solid #2a2a2a; }
+        .label { font-size: 0.7rem; color: #777; display: block; margin-bottom: 5px; }
+        .val { font-size: 1.1rem; font-weight: bold; }
+        .risk-box { background: rgba(0,255,136,0.05); padding: 15px; border-radius: 15px; border-left: 4px solid var(--neon); text-align: left; font-size: 0.85rem; }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    <h1>Universal AI Scout</h1>
-    <p class="tagline">Serverless Analysis • Multi-Asset • Risk Engine</p>
+    <h1>Trade Scout AI</h1>
+    <p class="tagline">Powered by Finnhub Intelligence</p>
 
-    <div class="input-box">
-        <label>Ticker Symbol</label>
-        <input type="text" id="symbol" placeholder="BTCUSDT, EURUSD, AAPL" value="BTCUSDT">
-    </div>
+    <input type="text" id="apiKey" placeholder="Paste Finnhub API Key Here">
+    <input type="text" id="symbol" placeholder="Symbol (e.g. AAPL or BINANCE:BTCUSDT)" value="AAPL">
+    <input type="number" id="balance" placeholder="Account Balance ($)" value="1000">
 
-    <div class="input-box">
-        <label>Trading Balance ($)</label>
-        <input type="number" id="balance" value="1000">
-    </div>
-
-    <button id="scanBtn" onclick="runUniversalScan()">Execute AI Scan</button>
-
-    <div id="error-log"></div>
+    <button id="scanBtn" onclick="runFinnhubScan()">Execute AI Scan</button>
 
     <div id="result" class="result-panel">
-        <div class="signal-header">
-            <span id="asset-name" style="font-weight: bold;">--</span>
-            <span id="dir-pill" class="status-pill">--</span>
-        </div>
-
+        <div id="signal-pill" style="margin-bottom: 15px; font-weight: bold; font-size: 0.9rem;">--</div>
         <div class="grid">
-            <div class="grid-box">
-                <span class="label">AI Entry</span>
-                <span id="v-entry" class="value">--</span>
-            </div>
-            <div class="grid-box">
-                <span class="label">Volatility (ATR)</span>
-                <span id="v-atr" class="value">--</span>
-            </div>
-            <div class="grid-box" style="border-bottom: 2px solid var(--danger);">
-                <span class="label">Stop Loss</span>
-                <span id="v-sl" class="value" style="color: var(--danger);">--</span>
-            </div>
-            <div class="grid-box" style="border-bottom: 2px solid var(--neon);">
-                <span class="label">Take Profit (2:1)</span>
-                <span id="v-tp" class="value" style="color: var(--neon);">--</span>
-            </div>
+            <div class="box"><span class="label">ENTRY</span><span id="v-entry" class="val">--</span></div>
+            <div class="box"><span class="label">VOLATILITY (ATR)</span><span id="v-atr" class="val">--</span></div>
+            <div class="box"><span class="label">STOP LOSS</span><span id="v-sl" class="val" style="color: var(--danger);">--</span></div>
+            <div class="box"><span class="label">TAKE PROFIT</span><span id="v-tp" class="val" style="color: var(--neon);">--</span></div>
         </div>
-
-        <div class="risk-card">
-            <strong>Risk Management Report</strong>
-            <p id="risk-text"></p>
+        <div class="risk-box">
+            <strong style="color: var(--neon);">Risk Engine Output:</strong><br>
+            <span id="v-risk">Waiting for scan...</span>
         </div>
     </div>
+    <div id="error-log" style="color: var(--danger); font-size: 0.8rem; margin-top: 15px;"></div>
 </div>
 
 <script>
-    async function runUniversalScan() {
+    async function runFinnhubScan() {
+        const key = document.getElementById('apiKey').value.trim();
+        const sym = document.getElementById('symbol').value.toUpperCase().trim();
+        const bal = parseFloat(document.getElementById('balance').value);
         const btn = document.getElementById('scanBtn');
-        const symbol = document.getElementById('symbol').value.toUpperCase().trim();
-        const balance = parseFloat(document.getElementById('balance').value);
-        const errorLog = document.getElementById('error-log');
-        const resultPanel = document.getElementById('result');
+        
+        if(!key) { alert("Please paste your Finnhub Key first!"); return; }
 
-        // UI Reset
-        btn.innerText = "Analyzing Market Patterns...";
+        btn.innerText = "Connecting to Finnhub...";
         btn.disabled = true;
-        errorLog.style.display = "none";
-        resultPanel.style.display = "none";
 
         try {
-            // Determine the API Source (Binance for Crypto, Yahoo-Proxy for others)
-            let url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=1h&limit=100`;
-            let proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
+            // Finnhub candles use Unix timestamps. We'll fetch the last 30 days of hourly data.
+            const end = Math.floor(Date.now() / 1000);
+            const start = end - (30 * 24 * 60 * 60); 
             
-            const resp = await fetch(proxyUrl);
-            if (!resp.ok) throw new Error("Symbol unavailable. Try 'BTCUSDT' or 'ETHUSDT'. Stocks require an API Key.");
+            // Resolution '60' = 1 Hour charts
+            const url = `https://finnhub.io/api/v1/stock/candle?symbol=${sym}&resolution=60&from=${start}&to=${end}&token=${key}`;
             
-            const candles = await resp.json();
-            
-            // Core Data Parsing
-            const closes = candles.map(c => parseFloat(c[4]));
-            const highs = candles.map(c => parseFloat(c[2]));
-            const lows = candles.map(c => parseFloat(c[3]));
+            const resp = await fetch(url);
+            const data = await resp.json();
+
+            if (data.s === "no_data") throw new Error("Symbol not found or market closed.");
+            if (data.error) throw new Error(data.error);
+
+            // Finnhub returns arrays named c (close), h (high), l (low)
+            const closes = data.c;
+            const highs = data.h;
+            const lows = data.l;
             const currPrice = closes[closes.length - 1];
 
-            // AI Math: SMA & ATR (Volatility)
+            // AI Trend & ATR Calculation
             const sma20 = closes.slice(-20).reduce((a,b) => a+b) / 20;
-            
-            // True Range Calculation for ATR
-            const trs = highs.map((h, i) => {
-                if (i === 0) return h - lows[i];
-                return Math.max(h - lows[i], Math.abs(h - closes[i-1]), Math.abs(lows[i] - closes[i-1]));
-            });
+            const trs = highs.map((h, i) => Math.max(h - lows[i], Math.abs(h - (closes[i-1] || h))));
             const atr = trs.slice(-14).reduce((a,b) => a+b) / 14;
 
-            // Risk Engine (Vine155 Strategy)
-            const riskAmt = balance * 0.01; // 1% Risk
-            const slDist = atr * 1.5; // ATR-based buffer
+            // Risk Logic (Vine155 Strategy)
+            const riskAmt = bal * 0.01; 
+            const slDist = atr * 1.5;
             const posSize = (riskAmt / slDist).toFixed(4);
 
-            // Display Results
-            resultPanel.style.display = "block";
-            document.getElementById('asset-name').innerText = symbol;
+            // Update UI
+            document.getElementById('result').style.display = "block";
             document.getElementById('v-entry').innerText = currPrice.toFixed(2);
             document.getElementById('v-atr').innerText = atr.toFixed(2);
-
+            
             const isBullish = currPrice > sma20;
-            const pill = document.getElementById('dir-pill');
-            pill.className = isBullish ? "status-pill pill-buy" : "status-pill pill-sell";
-            pill.innerText = isBullish ? "BULLISH TREND" : "BEARISH TREND";
+            const pill = document.getElementById('signal-pill');
+            pill.innerText = isBullish ? "AI SIGNAL: BULLISH TREND" : "AI SIGNAL: BEARISH TREND";
+            pill.style.color = isBullish ? "var(--neon)" : "var(--danger)";
 
             const sl = isBullish ? (currPrice - slDist) : (currPrice + slDist);
             const tp = isBullish ? (currPrice + (slDist * 2)) : (currPrice - (slDist * 2));
 
             document.getElementById('v-sl').innerText = sl.toFixed(2);
             document.getElementById('v-tp').innerText = tp.toFixed(2);
-            document.getElementById('risk-text').innerText = `To maintain a 1% risk ($${riskAmt.toFixed(2)}), your position size should be ${posSize}. This setup offers a 2:1 Reward/Risk ratio based on current market volatility.`;
+            document.getElementById('v-risk').innerText = `To risk 1% ($${riskAmt.toFixed(2)}), use a position size of ${posSize} units. SL is set at 1.5x ATR to avoid market noise.`;
 
-        } catch (err) {
-            errorLog.innerText = "Engine Error: " + err.message;
-            errorLog.style.display = "block";
+        } catch (e) {
+            document.getElementById('error-log').innerText = "Error: " + e.message;
         } finally {
             btn.innerText = "Execute AI Scan";
             btn.disabled = false;
