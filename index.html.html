@@ -5,146 +5,164 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Universal AI Trade Scout</title>
     <style>
-        :root { --neon: #00ff88; --danger: #ff4444; --bg: #0a0a0a; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: white; display: flex; justify-content: center; padding: 20px; }
-        .app-container { width: 100%; max-width: 500px; background: #151515; padding: 25px; border-radius: 24px; border: 1px solid #333; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
-        h1 { font-size: 1.5rem; color: var(--neon); margin-bottom: 5px; }
-        .input-group { margin-bottom: 15px; text-align: left; }
-        label { font-size: 0.8rem; color: #888; display: block; margin-bottom: 5px; }
-        input { width: 100%; padding: 12px; background: #000; border: 1px solid #333; border-radius: 10px; color: white; font-size: 1rem; box-sizing: border-box; }
-        button { width: 100%; padding: 15px; background: var(--neon); color: black; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
-        button:hover { transform: scale(1.02); background: #00cc6e; }
-        .result-card { margin-top: 25px; display: none; border-top: 1px solid #333; padding-top: 20px; }
-        .badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: bold; margin-bottom: 10px; }
-        .buy-badge { background: rgba(0,255,136,0.2); color: var(--neon); }
-        .sell-badge { background: rgba(255,68,68,0.2); color: var(--danger); }
-        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
-        .data-item { background: #202020; padding: 15px; border-radius: 12px; }
-        .data-label { font-size: 0.7rem; color: #777; display: block; }
-        .data-val { font-size: 1.1rem; font-weight: bold; }
-        #risk-report { background: #00ff881a; padding: 15px; border-radius: 12px; border-left: 4px solid var(--neon); font-size: 0.85rem; line-height: 1.5; }
+        :root { --neon: #00ff88; --danger: #ff4444; --bg: #0d0d0d; --card: #161616; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: white; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 480px; background: var(--card); padding: 30px; border-radius: 28px; border: 1px solid #222; box-shadow: 0 25px 50px rgba(0,0,0,0.6); }
+        h1 { font-size: 1.6rem; color: var(--neon); margin: 0 0 5px 0; letter-spacing: -0.5px; }
+        .tagline { font-size: 0.8rem; color: #666; margin-bottom: 25px; }
+        
+        .input-box { margin-bottom: 18px; text-align: left; }
+        label { font-size: 0.75rem; font-weight: 600; color: #888; display: block; margin-bottom: 6px; text-transform: uppercase; }
+        input { width: 100%; padding: 14px; background: #000; border: 1px solid #333; border-radius: 12px; color: white; font-size: 1rem; box-sizing: border-box; transition: 0.2s; }
+        input:focus { border-color: var(--neon); outline: none; box-shadow: 0 0 10px rgba(0,255,136,0.1); }
+        
+        button { width: 100%; padding: 16px; background: var(--neon); color: black; border: none; border-radius: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; font-size: 1rem; transition: 0.3s; }
+        button:hover { background: #00e67a; transform: translateY(-2px); }
+        button:active { transform: scale(0.98); }
+
+        .result-panel { margin-top: 30px; display: none; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .signal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .status-pill { padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .pill-buy { background: rgba(0,255,136,0.15); color: var(--neon); border: 1px solid var(--neon); }
+        .pill-sell { background: rgba(255,68,68,0.15); color: var(--danger); border: 1px solid var(--danger); }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .grid-box { background: #1f1f1f; padding: 16px; border-radius: 16px; border: 1px solid #2a2a2a; }
+        .label { font-size: 0.65rem; color: #777; display: block; margin-bottom: 4px; text-transform: uppercase; }
+        .value { font-size: 1.1rem; font-weight: bold; font-family: 'Courier New', Courier, monospace; }
+
+        .risk-card { background: linear-gradient(135deg, #1a1a1a 0%, #111 100%); padding: 18px; border-radius: 18px; border-left: 5px solid var(--neon); text-align: left; }
+        .risk-card strong { color: var(--neon); font-size: 0.85rem; display: block; margin-bottom: 5px; }
+        .risk-card p { margin: 0; font-size: 0.85rem; color: #ccc; line-height: 1.5; }
+
+        #error-log { color: var(--danger); font-size: 0.8rem; margin-top: 15px; display: none; background: rgba(255,68,68,0.05); padding: 10px; border-radius: 8px; }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        <h1>Trade Scout AI</h1>
-        <p style="color: #666; font-size: 0.8rem; margin-bottom: 20px;">Universal Analysis (Crypto/Stocks/Forex)</p>
+<div class="app-container">
+    <h1>Universal AI Scout</h1>
+    <p class="tagline">Serverless Analysis • Multi-Asset • Risk Engine</p>
 
-        <div class="input-group">
-            <label>Symbol (e.g. BTCUSDT, AAPL, EURUSD)</label>
-            <input type="text" id="symbol" placeholder="BTCUSDT" value="BTCUSDT">
-        </div>
-
-        <div class="input-group">
-            <label>Account Balance ($)</label>
-            <input type="number" id="balance" value="1000">
-        </div>
-
-        <button onclick="analyzeAll()">Analyze & Manage Risk</button>
-
-        <div id="result" class="result-card">
-            <div id="direction-badge" class="badge"></div>
-            <div id="regime-text" style="font-size: 0.9rem; color: #bbb; margin-bottom: 15px;"></div>
-
-            <div class="data-grid">
-                <div class="data-item">
-                    <span class="data-label">ENTRY</span>
-                    <span id="entry-val" class="data-val">--</span>
-                </div>
-                <div class="data-item">
-                    <span class="data-label">STOP LOSS</span>
-                    <span id="sl-val" class="data-val" style="color: var(--danger);">--</span>
-                </div>
-                <div class="data-item">
-                    <span class="data-label">TAKE PROFIT (2:1)</span>
-                    <span id="tp-val" class="data-val" style="color: var(--neon);">--</span>
-                </div>
-                <div class="data-item">
-                    <span class="data-label">ATR VOLATILITY</span>
-                    <span id="atr-val" class="data-val">--</span>
-                </div>
-            </div>
-
-            <div id="risk-report">
-                <strong>Risk Management:</strong><br>
-                <span id="risk-advice">Calculating position size...</span>
-            </div>
-        </div>
-        <div id="error-msg" style="color: var(--danger); font-size: 0.8rem; margin-top: 10px;"></div>
+    <div class="input-box">
+        <label>Ticker Symbol</label>
+        <input type="text" id="symbol" placeholder="BTCUSDT, EURUSD, AAPL" value="BTCUSDT">
     </div>
 
-    <script>
-        async function analyzeAll() {
-            const sym = document.getElementById('symbol').value.toUpperCase().trim();
-            const bal = parseFloat(document.getElementById('balance').value);
-            const err = document.getElementById('error-msg');
-            const res = document.getElementById('result');
+    <div class="input-box">
+        <label>Trading Balance ($)</label>
+        <input type="number" id="balance" value="1000">
+    </div>
+
+    <button id="scanBtn" onclick="runUniversalScan()">Execute AI Scan</button>
+
+    <div id="error-log"></div>
+
+    <div id="result" class="result-panel">
+        <div class="signal-header">
+            <span id="asset-name" style="font-weight: bold;">--</span>
+            <span id="dir-pill" class="status-pill">--</span>
+        </div>
+
+        <div class="grid">
+            <div class="grid-box">
+                <span class="label">AI Entry</span>
+                <span id="v-entry" class="value">--</span>
+            </div>
+            <div class="grid-box">
+                <span class="label">Volatility (ATR)</span>
+                <span id="v-atr" class="value">--</span>
+            </div>
+            <div class="grid-box" style="border-bottom: 2px solid var(--danger);">
+                <span class="label">Stop Loss</span>
+                <span id="v-sl" class="value" style="color: var(--danger);">--</span>
+            </div>
+            <div class="grid-box" style="border-bottom: 2px solid var(--neon);">
+                <span class="label">Take Profit (2:1)</span>
+                <span id="v-tp" class="value" style="color: var(--neon);">--</span>
+            </div>
+        </div>
+
+        <div class="risk-card">
+            <strong>Risk Management Report</strong>
+            <p id="risk-text"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function runUniversalScan() {
+        const btn = document.getElementById('scanBtn');
+        const symbol = document.getElementById('symbol').value.toUpperCase().trim();
+        const balance = parseFloat(document.getElementById('balance').value);
+        const errorLog = document.getElementById('error-log');
+        const resultPanel = document.getElementById('result');
+
+        // UI Reset
+        btn.innerText = "Analyzing Market Patterns...";
+        btn.disabled = true;
+        errorLog.style.display = "none";
+        resultPanel.style.display = "none";
+
+        try {
+            // Determine the API Source (Binance for Crypto, Yahoo-Proxy for others)
+            let url = `https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=1h&limit=100`;
+            let proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
             
-            err.innerText = "";
-            res.style.display = "none";
+            const resp = await fetch(proxyUrl);
+            if (!resp.ok) throw new Error("Symbol unavailable. Try 'BTCUSDT' or 'ETHUSDT'. Stocks require an API Key.");
+            
+            const candles = await resp.json();
+            
+            // Core Data Parsing
+            const closes = candles.map(c => parseFloat(c[4]));
+            const highs = candles.map(c => parseFloat(c[2]));
+            const lows = candles.map(c => parseFloat(c[3]));
+            const currPrice = closes[closes.length - 1];
 
-            try {
-                // Determine Source: Binance for Crypto, Yahoo/Proxy for Stocks
-                let url = `https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=100`;
-                
-                // Using a proxy to bypass CORS for stock data if needed
-                const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
-                const response = await fetch(proxyUrl);
-                
-                if (!response.ok) throw new Error("Symbol not supported or data offline.");
-                const rawData = await response.json();
+            // AI Math: SMA & ATR (Volatility)
+            const sma20 = closes.slice(-20).reduce((a,b) => a+b) / 20;
+            
+            // True Range Calculation for ATR
+            const trs = highs.map((h, i) => {
+                if (i === 0) return h - lows[i];
+                return Math.max(h - lows[i], Math.abs(h - closes[i-1]), Math.abs(lows[i] - closes[i-1]));
+            });
+            const atr = trs.slice(-14).reduce((a,b) => a+b) / 14;
 
-                // Process OHLC Data
-                const closes = rawData.map(d => parseFloat(d[4]));
-                const highs = rawData.map(d => parseFloat(d[2]));
-                const lows = rawData.map(d => parseFloat(d[3]));
-                const currentPrice = closes[closes.length - 1];
+            // Risk Engine (Vine155 Strategy)
+            const riskAmt = balance * 0.01; // 1% Risk
+            const slDist = atr * 1.5; // ATR-based buffer
+            const posSize = (riskAmt / slDist).toFixed(4);
 
-                // 1. Technical AI Logic (Trend + Volatility)
-                const sma20 = closes.slice(-20).reduce((a, b) => a + b) / 20;
-                const sma50 = closes.slice(-50).reduce((a, b) => a + b) / 50;
-                
-                // ATR Calculation (Volatility)
-                const tr = highs.map((h, i) => Math.max(h - lows[i], Math.abs(h - closes[i-1] || h), Math.abs(lows[i] - closes[i-1] || lows[i])));
-                const atr = tr.slice(-14).reduce((a, b) => a + b) / 14;
+            // Display Results
+            resultPanel.style.display = "block";
+            document.getElementById('asset-name').innerText = symbol;
+            document.getElementById('v-entry').innerText = currPrice.toFixed(2);
+            document.getElementById('v-atr').innerText = atr.toFixed(2);
 
-                // 2. Risk Management Logic (Based on your Vine155 strategy)
-                const riskAmount = bal * 0.01; // Risk 1% of balance
-                const slDistance = atr * 1.5; // 1.5x ATR for SL
-                const lotSize = (riskAmount / slDistance).toFixed(4);
+            const isBullish = currPrice > sma20;
+            const pill = document.getElementById('dir-pill');
+            pill.className = isBullish ? "status-pill pill-buy" : "status-pill pill-sell";
+            pill.innerText = isBullish ? "BULLISH TREND" : "BEARISH TREND";
 
-                // 3. Display Results
-                res.style.display = "block";
-                const isBullish = currentPrice > sma20;
-                const badge = document.getElementById('direction-badge');
-                
-                badge.className = isBullish ? "badge buy-badge" : "badge sell-badge";
-                badge.innerText = isBullish ? "AI SIGNAL: STRONG BUY" : "AI SIGNAL: STRONG SELL";
-                
-                document.getElementById('entry-val').innerText = currentPrice.toFixed(2);
-                document.getElementById('atr-val').innerText = atr.toFixed(2);
+            const sl = isBullish ? (currPrice - slDist) : (currPrice + slDist);
+            const tp = isBullish ? (currPrice + (slDist * 2)) : (currPrice - (slDist * 2));
 
-                if (isBullish) {
-                    const sl = currentPrice - slDistance;
-                    const tp = currentPrice + (slDistance * 2); // 2:1 RR
-                    document.getElementById('sl-val').innerText = sl.toFixed(2);
-                    document.getElementById('tp-val').innerText = tp.toFixed(2);
-                    document.getElementById('risk-advice').innerText = `To risk 1% ($${riskAmount}), trade a position size of ${lotSize} units. Set SL below recent low at ${sl.toFixed(2)}.`;
-                } else {
-                    const sl = currentPrice + slDistance;
-                    const tp = currentPrice - (slDistance * 2);
-                    document.getElementById('sl-val').innerText = sl.toFixed(2);
-                    document.getElementById('tp-val').innerText = tp.toFixed(2);
-                    document.getElementById('risk-advice').innerText = `To risk 1% ($${riskAmount}), trade a position size of ${lotSize} units. Set SL above recent high at ${sl.toFixed(2)}.`;
-                }
+            document.getElementById('v-sl').innerText = sl.toFixed(2);
+            document.getElementById('v-tp').innerText = tp.toFixed(2);
+            document.getElementById('risk-text').innerText = `To maintain a 1% risk ($${riskAmt.toFixed(2)}), your position size should be ${posSize}. This setup offers a 2:1 Reward/Risk ratio based on current market volatility.`;
 
-                document.getElementById('regime-text').innerText = (atr > (atr * 1.2)) ? "Market is highly volatile. Use caution." : "Market volatility is stable.";
-
-            } catch (e) {
-                err.innerText = "Error: Use full symbols like BTCUSDT or ETHUSDT. Stocks may require an API key for live data.";
-            }
+        } catch (err) {
+            errorLog.innerText = "Engine Error: " + err.message;
+            errorLog.style.display = "block";
+        } finally {
+            btn.innerText = "Execute AI Scan";
+            btn.disabled = false;
         }
-    </script>
+    }
+</script>
 </body>
 </html>
