@@ -36,7 +36,7 @@
             const symbol = document.getElementById('symbol').value.toUpperCase();
             const resultDiv = document.getElementById('result');
             
-            try {
+            <button onclick="runAIAnalysis()">Execute AI Scan</button>
                 // Fetching last 50 candles (1-hour timeframe)
                 const resp = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=1h&limit=50`);
                 const data = await resp.json();
